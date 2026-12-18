@@ -2,11 +2,20 @@
   Avatar, Bio, Meter, cut, digits, line, num, pad, Pic, type Person} from './theme';
 
 const mono = {...digits, fontFamily:'Consolas, monospace'};
-const badge = {...mono, fontSize:24, fontStyle:'italic', padding:'4px 12px',
-  borderRadius:8, color:'#090e22', alignSelf:'flex-start'};
+const medalColors = ['#ffdb82', '#c8dcff', '#f5a97a'];
+const podiumOrder = <T,>(items: T[]) => items.length >= 3 ? [items[1], items[0], items[2]] : items;
 const overlay = {position:'absolute', inset:0, display:'flex', flexDirection:'column',
   justifyContent:'space-between', padding:16,
   background:'linear-gradient(transparent 35%,#080a1866 55%,#080a18ed 83%,#080a18)'} as const;
+
+function RankMark({rank}:{rank:number}) {
+  const color = medalColors[rank - 1] ?? cyan;
+  return <span style={{...digits,position:'absolute',top:6,right:12,
+    fontSize:64,fontStyle:'italic',lineHeight:1,color:'rgba(8,10,24,0.28)',
+    WebkitTextStroke:'2.5px '+color,filter:'drop-shadow(0 2px 4px rgba(0,0,0,0.8))'}}>
+    {pad(rank)}
+  </span>;
+}
 
 function Trend({item}:{item:{rank_delta:number|null; score_change_pct:number|null; is_new:boolean|null}}) {
   const {rank_delta:r, score_change_pct:pct} = item;
@@ -26,18 +35,22 @@ function Characters({index}:{index:number}) {
   return <section style={{...panel,height:625}}>
     <Heading index={index}/>
     <div style={{...grid(3,16),margin:'0 18px'}}>
-      {group.slice(0,3).map(p=><div key={p.rank} style={{position:'relative',height:320,
-        borderRadius:16,overflow:'hidden',boxShadow:'0 0 0 1px '+color+'66'}}>
-        <Pic item={p} w={308} h={320} style={{width:'100%',objectPosition:'50% 35%'}}/>
-        <div style={{...overlay,padding:12,background:"linear-gradient(transparent 45%,#080a1899 65%,#080a18f5 91%)"}}>
-          <span style={{...badge,background:color,boxShadow:'0 0 18px '+color+'66'}}>{pad(p.rank)}</span>
-          <div style={{textShadow:'0 2px 6px #070817'}}>
-            <div style={{...cut,fontSize:32,lineHeight:1.3}}>{p.name}</div>
-            <div style={{...cut,fontSize:18,fontWeight:500,color:'#c6cee0',lineHeight:1.6}}>{p.anime_title}</div>
-            <div style={{...mono,fontSize:35,color}}>{num(p.score)}</div>
+      {podiumOrder(group.slice(0,3)).map(p=>{
+        const rankColor = medalColors[p.rank - 1] ?? color;
+        return <div key={p.rank} style={{position:'relative',height:320,
+          borderRadius:16,overflow:'hidden',boxShadow:'0 0 0 1px rgba(255,255,255,0.16)'}}>
+          <Pic item={p} w={308} h={320} style={{width:'100%',objectPosition:'50% 35%'}}/>
+          <div style={{...overlay,padding:12,background:"linear-gradient(transparent 45%,#080a1899 65%,#080a18f5 91%)"}}>
+            <div style={{height:1}}/>
+            <div style={{textShadow:'0 2px 6px #070817'}}>
+              <div style={{...cut,fontSize:32,lineHeight:1.3}}>{p.name}</div>
+              <div style={{...cut,fontSize:18,fontWeight:500,color:'#c6cee0',lineHeight:1.6}}>{p.anime_title}</div>
+              <div style={{...mono,fontSize:35,color:rankColor}}>{num(p.score)}</div>
+            </div>
           </div>
-        </div>
-      </div>)}
+          <RankMark rank={p.rank}/>
+        </div>;
+      })}
     </div>
     <div style={{...grid(7),margin:'22px 12px 0',textAlign:'center'}}>
       {group.slice(3).map(p=><div key={p.rank} style={{padding:'0 5px'}}>
@@ -56,23 +69,23 @@ function Characters({index}:{index:number}) {
 export function WeeklyPoster() {
   return <Poster accent={pink} title={<>B站一周新番<span style={{color:pink}}>热度榜</span></>}>
     <div style={{...grid(3,20),height:345}}>
-      {anime.slice(0,3).map((a,i)=>{
-        const color = [pink,cyan,violet][i];
+      {podiumOrder(anime.slice(0,3)).map(a=>{
+        const rankColor = medalColors[a.rank - 1] ?? cyan;
         return <div key={a.rank} style={{position:'relative',borderRadius:22,overflow:'hidden',
-          boxShadow:'0 0 0 '+(i?2:3)+'px '+color+',0 0 30px '+color+(i?'38':'88')}}>
+          boxShadow:'0 0 0 1px rgba(255,255,255,0.16)'}}>
           <Pic item={a} w={316} h={345} style={{width:'100%'}}/>
           <div style={overlay}>
-            <div style={{...line,alignItems:'flex-start',justifyContent:'space-between'}}>
-              <span style={{...badge,background:i?color:'#ffdd83'}}>{pad(a.rank)}</span>
+            <div style={{...line,alignItems:'flex-start'}}>
               <Trend item={a}/>
             </div>
             <div style={{textShadow:'0 2px 6px #080a18'}}>
               <div style={{fontSize:a.title_cn.length>24?25:28,lineHeight:1.22,display:'-webkit-box',
                 WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{a.title_cn}</div>
-              <div style={{...mono,fontSize:44,color,marginTop:5}}>{num(a.score)}</div>
+              <div style={{...mono,fontSize:44,color:rankColor,marginTop:5}}>{num(a.score)}</div>
             </div>
           </div>
-        </div>
+          <RankMark rank={a.rank}/>
+        </div>;
       })}
     </div>
     <div style={{...panel,height:405,padding:'10px 22px'}}>

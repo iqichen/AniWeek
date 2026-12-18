@@ -46,10 +46,9 @@ def cover(images, staging, anime_id, char_id=None):
 
 
 def issue_dates(run):
-    d = date.fromisoformat(run['as_of'][:10])
-    cur_mon = d - timedelta(days=d.weekday())
-    week_start = cur_mon - timedelta(days=7)
-    week_end = cur_mon - timedelta(days=1)
+    snapshot = date.fromisoformat(run['as_of'][:10])
+    week_start = snapshot - timedelta(days=7)
+    week_end = snapshot - timedelta(days=1)
 
     first = date.fromisoformat(run['season'] + '-01')
     first_monday = first + timedelta(days=-first.weekday() % 7)

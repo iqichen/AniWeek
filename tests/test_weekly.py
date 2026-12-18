@@ -10,11 +10,21 @@ from export_weekly import issue_dates
 
 class WeeklyTests(unittest.TestCase):
     def test_complete_week(self):
-        for day in ('2026-12-14', '2026-12-17', '2026-12-20'):
-            meta = issue_dates({'as_of': day, 'season': '2026-10'})
-            self.assertEqual(meta['window_start'], '2026-12-07')
-            self.assertEqual(meta['window_end'], '2026-12-13')
-            self.assertEqual(meta['season_week_label'], 'W10')
+        for day, start, end, week in [
+            ('2026-12-17', '2026-12-10', '2026-12-16', 'W10'),
+            ('2026-12-19', '2026-12-12', '2026-12-18', 'W10'),
+            ('2026-12-26', '2026-12-19', '2026-12-25', 'W11'),
+            ('2027-01-02', '2026-12-26', '2027-01-01', 'W12'),
+            ('2027-01-09', '2027-01-02', '2027-01-08', 'W13'),
+        ]:
+            with self.subTest(day=day):
+                season = '2026-10' if day < '2027-01-01' else '2027-01'
+                meta = issue_dates({'as_of': day, 'season': season})
+                self.assertEqual(meta['window_start'], start)
+                self.assertEqual(meta['window_end'], end)
+                self.assertEqual(meta['display_date_range'], f'{start[5:]} — {end[5:]}'.replace('-', '.'))
+                self.assertEqual(meta['season'], '2026-10')
+                self.assertEqual(meta['season_week_label'], week)
 
     def test_first_monday(self):
         meta = issue_dates({'as_of': '2027-01-11', 'season': '2027-01'})
