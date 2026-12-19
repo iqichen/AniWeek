@@ -6,6 +6,8 @@ __pycache__/
 /output/
 /renderer/out/
 /renderer/public/weekly/
+/music/
+/renderer/public/audio/
 .vscode/
 .idea/
 .DS_Store

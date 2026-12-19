@@ -58,7 +58,7 @@ export function Heading({index}:{index:number}) {
   const color = accents[index];
   return <div style={{...line,height:76,fontSize:31,padding:'0 24px'}}>
     <span style={{...digits,color,fontStyle:'italic',textShadow:'0 0 16px '+color}}>///</span>
-    {index?'女':'男'}角色人气榜
+    {index?'女':'男'}角色热度榜
     <span style={{...digits,marginLeft:'auto',color,fontSize:19,letterSpacing:2}}>TOP 10</span>
   </div>
 }

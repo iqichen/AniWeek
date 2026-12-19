@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "render:video": "remotion render src/index.ts WeeklyVideo out/WeeklyVideo.mp4 --codec=h264 --audio-codec=aac --overwrite",
     "render": "remotion still src/index.ts WeeklyPoster out/WeeklyPoster.png --overwrite"
   },
   "dependencies": {

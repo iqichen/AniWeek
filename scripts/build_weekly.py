@@ -1,9 +1,10 @@
-"""Export a published issue, render the poster and write the Bilibili post."""
+"""Build a weekly poster, Bilibili post and optional video."""
+import argparse
 import os
 import shutil
 import subprocess
 
-from export_weekly import RENDERER, ROOT, export_weekly, parse_week
+from export_weekly import RENDERER, ROOT, export_weekly
 
 
 def post(report):
@@ -17,7 +18,7 @@ def post(report):
         lines.append(f"{a['rank']:02} 《{a['title_cn']}》 {a['score']:,} 热度")
     for gender, key in [('男', 'male_top10'), ('女', 'female_top10')]:
         if report[key]:
-            lines.extend(["", f"{gender}角色人气 TOP 5"])
+            lines.extend(["", f"{gender}角色热度 TOP 5"])
             for c in report[key][:5]:
                 lines.append(f"{c['rank']:02} {c['name']}《{c['anime_title']}》 {c['score']:,} 热度")
     lines.extend(["", "你这周最想安利哪部番？来 https://aniheat.dev 看完整榜单！",
@@ -25,7 +26,9 @@ def post(report):
     return '\n'.join(lines)
 
 
-def build_weekly(week=None):
+def build_weekly(week=None, *, video=False):
+    if video and not (RENDERER / 'public/audio/killkiss_50s.mp3').is_file():
+        raise FileNotFoundError('Missing video BGM. Run python scripts/prepare_audio.py first.')
     npx = shutil.which('npx.cmd') if os.name == 'nt' else None
     npx = npx or shutil.which('npx')
     if not npx:
@@ -43,8 +46,23 @@ def build_weekly(week=None):
         cwd=RENDERER, check=True,
     )
     (out / 'bilibili_post.md').write_text(post(report), encoding='utf-8')
+    if video:
+        print(f'Rendering WeeklyVideo for {key}...', flush=True)
+        subprocess.run(
+            [npx, '--no-install', 'remotion', 'render', 'src/index.ts', 'WeeklyVideo',
+             str(png.with_suffix('.mp4')), '--codec=h264', '--audio-codec=aac',
+             '--overwrite', '--log=error'],
+            cwd=RENDERER, check=True,
+        )
     return out
 
 
 if __name__ == '__main__':
-    print(f'Poster and bilibili_post.md saved to {build_weekly(parse_week())}')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--week', help='Published period key, e.g. 2026-W51')
+    parser.add_argument('--video', action='store_true', help='Also render WeeklyVideo')
+    args = parser.parse_args()
+    try:
+        print(f'Saved files to {build_weekly(args.week, video=args.video)}')
+    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
+        parser.exit(1, f'Error: {exc}\n')
