@@ -38,7 +38,7 @@ export function Poster({children, accent, title}:{children:ReactNode,accent:stri
       <div>
         <div style={{...line,...digits,letterSpacing:3,fontSize:19}}>
           <span style={{color:accent,fontStyle:'italic',fontSize:26}}>ANIHEAT</span>
-          <span style={{color:muted}}>// WEEKLY RANKING</span>
+          <span style={{color:muted}}>// https://aniheat.dev</span>
         </div>
         <div style={{fontSize:58,lineHeight:'80px',letterSpacing:3,whiteSpace:'nowrap'}}>{title}</div>
       </div>
@@ -48,9 +48,9 @@ export function Poster({children, accent, title}:{children:ReactNode,accent:stri
       </div>
     </header>
     {children}
-    <footer style={{...line,height:52,borderTop:'1px solid #ffffff32',color:muted,fontSize:19}}>
-      基于 B 站动画区高热样本综合计算
-      <span style={{...digits,marginLeft:'auto',fontSize:25,color:accent,letterSpacing:1}}>https://aniheat.dev</span>
+    <footer style={{...line,height:52,justifyContent:'center',gap:10,borderTop:'1px solid #ffffff32',color:muted,fontSize:20,whiteSpace:'nowrap'}}>
+      <span>基于B站动画区投稿视频综合计算，完整榜单及明细见</span>
+      <span style={{...digits,fontSize:22,color:accent,letterSpacing:0.5}}>https://aniheat.dev</span>
     </footer>
   </AbsoluteFill>
 }
