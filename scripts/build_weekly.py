@@ -1,4 +1,4 @@
-"""Build a weekly poster, Bilibili post and optional video."""
+"""Build a weekly poster, covers, Bilibili post and optional video."""
 import argparse
 import os
 import shutil
@@ -38,19 +38,24 @@ def build_weekly(week=None, *, video=False):
     key = report['meta']['period_key']
     out = ROOT / 'output' / key
     out.mkdir(parents=True, exist_ok=True)
-    png = out / f'aniheat_{key}_weekly.png'
-    print(f'Rendering WeeklyPoster for {key}...', flush=True)
-    subprocess.run(
-        [npx, '--no-install', 'remotion', 'still', 'src/index.ts', 'WeeklyPoster',
-         str(png), '--overwrite', '--log=error'],
-        cwd=RENDERER, check=True,
-    )
+    for composition, suffix in [
+        ('WeeklyPoster', 'weekly'),
+        ('WeeklyCover', 'cover_4x3'),
+        ('WeeklyCoverWide', 'cover_16x9'),
+    ]:
+        png = out / f'aniheat_{key}_{suffix}.png'
+        print(f'Rendering {composition} for {key}...', flush=True)
+        subprocess.run(
+            [npx, '--no-install', 'remotion', 'still', 'src/index.ts', composition,
+             str(png), '--overwrite', '--log=error'],
+            cwd=RENDERER, check=True,
+        )
     (out / 'bilibili_post.md').write_text(post(report), encoding='utf-8')
     if video:
         print(f'Rendering WeeklyVideo for {key}...', flush=True)
         subprocess.run(
             [npx, '--no-install', 'remotion', 'render', 'src/index.ts', 'WeeklyVideo',
-             str(png.with_suffix('.mp4')), '--codec=h264', '--audio-codec=aac',
+             str(out / f'aniheat_{key}_weekly.mp4'), '--codec=h264', '--audio-codec=aac',
              '--overwrite', '--log=error'],
             cwd=RENDERER, check=True,
         )

@@ -1,6 +1,6 @@
 # AniWeek V2.0
 
-从 AniHeat 已发布周榜生成 1080 × 2320 静态海报和 B 站投稿文案。加上 `--video` 可同时生成同尺寸的满图竖屏短视频（50 秒、30 fps、H.264 + AAC）。
+从 AniHeat 已发布周榜生成 1080 × 2320 静态海报、4:3 和 16:9 封面及 B 站投稿文案。加上 `--video` 可同时生成与海报同尺寸的满图竖屏短视频（50 秒、30 fps、H.264 + AAC）。
 
 ## 快速开始
 
@@ -32,7 +32,9 @@ python scripts/build_weekly.py --video
 - `renderer/public/weekly/` 存放导出的 `report.json` 和封面，每次导出会清理旧封面。
 - `renderer/public/audio/killkiss_50s.mp3` 是视频使用的本地音轨。
 - `renderer/src/` 包含海报和共享样式，`video/` 包含视频组件和 `killkiss_env.json`。
-- `output/<期号>/` 包含 `aniheat_<期号>_weekly.png`、`bilibili_post.md` 和可选的同名 MP4。请串行构建，同一期会覆盖对应文件。
+- `output/<期号>/` 包含海报 `aniheat_<期号>_weekly.png`、封面 `aniheat_<期号>_cover_4x3.png` 和 `aniheat_<期号>_cover_16x9.png`、文案 `bilibili_post.md` 及可选的 `aniheat_<期号>_weekly.mp4`。请串行构建，同一期会覆盖对应文件。
+
+已有周报数据时，可用 `npm run render:cover --prefix renderer` 单独渲染 4:3 封面，用 `npm run render:cover:wide --prefix renderer` 渲染 16:9 封面。两张图分别保存到 `renderer/out/WeeklyCover_4x3.png` 和 `renderer/out/WeeklyCover_16x9.png`。
 
 已有周报数据和音频时，可用 `npm run render:video --prefix renderer` 单独渲染到 `renderer/out/WeeklyVideo.mp4`。类型检查需要先导出周报数据。
 

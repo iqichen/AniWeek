@@ -1,14 +1,36 @@
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
-from build_weekly import post
+from build_weekly import build_weekly, post
 from export_weekly import issue_dates
 
 
 class WeeklyTests(unittest.TestCase):
+    def test_default_stills(self):
+        key = '2026-W51'
+        meta = issue_dates(dict(as_of='2026-12-17', season='2026-10'))
+        meta['period_key'] = key
+        report = dict(meta=meta, anime_top10=[], male_top10=[], female_top10=[])
+        with (
+            TemporaryDirectory() as tmp,
+            patch('build_weekly.ROOT', Path(tmp)),
+            patch('build_weekly.export_weekly', return_value=report),
+            patch('build_weekly.shutil.which', return_value='npx'),
+            patch('build_weekly.subprocess.run') as run,
+        ):
+            build_weekly(key)
+            out = Path(tmp) / 'output' / key
+            self.assertEqual([call.args[0][3:7] for call in run.call_args_list], [
+                ['still', 'src/index.ts', 'WeeklyPoster', str(out / f'aniheat_{key}_weekly.png')],
+                ['still', 'src/index.ts', 'WeeklyCover', str(out / f'aniheat_{key}_cover_4x3.png')],
+                ['still', 'src/index.ts', 'WeeklyCoverWide', str(out / f'aniheat_{key}_cover_16x9.png')],
+            ])
+
     def test_complete_week(self):
         for day, start, end, week in [
             ('2026-12-17', '2026-12-10', '2026-12-16', 'W10'),

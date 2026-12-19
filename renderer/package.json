@@ -5,7 +5,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "render:video": "remotion render src/index.ts WeeklyVideo out/WeeklyVideo.mp4 --codec=h264 --audio-codec=aac --overwrite",
-    "render": "remotion still src/index.ts WeeklyPoster out/WeeklyPoster.png --overwrite"
+    "render": "remotion still src/index.ts WeeklyPoster out/WeeklyPoster.png --overwrite",
+    "render:cover": "remotion still src/index.ts WeeklyCover out/WeeklyCover_4x3.png",
+    "render:cover:wide": "remotion still src/index.ts WeeklyCoverWide out/WeeklyCover_16x9.png"
   },
   "dependencies": {
     "react": "^18.3.1",
