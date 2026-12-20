@@ -1,17 +1,38 @@
-# AniWeek V2.0
+# AniWeek
 
 从 AniHeat 已发布周榜生成 1080 × 2320 静态海报、4:3 和 16:9 封面及 B 站投稿文案。加上 `--video` 可同时生成与海报同尺寸的满图竖屏短视频（50 秒、30 fps、H.264 + AAC）。
 
 ## 快速开始
 
-准备 Python 3.10+、Node.js 22+ 和 npm。在仓库根目录运行以下命令，默认构建最新一期。可追加 `--week 2026-W51` 选择已发布的期号。
+准备 Python 3.10+、Node.js 22+ 和 npm。仓库只包含生成工具和渲染模板，数据库、封面与音频需自行提供。选择一种数据来源即可。
+
+- **独立快照**。将环境变量 `ANIHEAT_DATA_DIR` 设为快照目录。目录中需要同一时间导出的 `anime.db`、`covers.db` 和 `heat.db`。如果 `anime.db` 已包含榜单表，可省略 `heat.db`。此方式只需 Python 标准库。
+- **Ani 工作区**。同级目录已有 AniDB 时，运行 `python -m pip install -r requirements-ani.txt`，不设置 `ANIHEAT_DATA_DIR`。导出器通过共享的 `anidb` 包读取作品资料、封面和 AniHeat 榜单。
+
+在仓库根目录运行以下命令，默认构建最新一期。可追加 `--week 2026-W51` 选择已发布的期号。
 
 ```sh
 npm ci --prefix renderer
 python scripts/build_weekly.py
 ```
 
-默认只读访问 `../AniHeat/data/` 中的 `anime.db` 和 `covers.db`。可用环境变量 `ANIHEAT_DATA_DIR` 指向同一时间的数据快照。首次渲染可能需要下载浏览器。复现定稿请保持 Chrome 和字体（Arial、Microsoft YaHei、Consolas）一致。
+导出器只读访问数据库。投稿前用 `--list-runs` 确认已收录目标周榜。首次渲染可能需要下载浏览器。复现定稿请保持 Chrome 和字体（Arial、Microsoft YaHei、Consolas）一致。
+
+## 复现历史周报
+
+先列出可选的周榜记录。每行依次显示运行编号、ISO 周、统计时间和算法版本。此命令只读，不刷新渲染素材。
+
+```sh
+python scripts/export_weekly.py --list-runs
+python scripts/build_weekly.py --week 2026-W51
+python scripts/build_weekly.py --run-id 389
+```
+
+后两条命令任选其一。用本机列表里的编号替换示例中的 `389`。
+
+- `--week` 选择当周统计时间最晚的公开记录，时间相同取较大编号。已冻结的历史周榜可用，草稿不可用。同周多次更新不互相计算涨跌，番剧趋势比较上一个有公开数据的期号。
+- `--run-id` 指定某一次运行，成品单独写到 `output/<期号>-run<编号>/`，避免覆盖同周默认成品。榜单名次和分数取自指定运行，封面和角色所属番名取自本地数据库快照。
+- 两个选项也可用于 `scripts/export_weekly.py`，仅刷新共享渲染素材。`report.json` 的 `meta` 记录本次 `run_id`、`as_of`、`algorithm_version` 和比较基准 `previous_period_key`、`previous_run_id`。若没有往期基准，不显示涨跌和新上榜标记。
 
 ## 准备本地 BGM 并生成视频
 
@@ -28,7 +49,7 @@ python scripts/build_weekly.py --video
 
 ## 目录与检查
 
-- `scripts/` 包含数据导出、音频准备和周报构建脚本，只依赖 Python 标准库及外部命令。
+- `scripts/` 包含数据导出、音频准备和周报构建脚本。
 - `renderer/public/weekly/` 存放导出的 `report.json` 和封面，每次导出会清理旧封面。
 - `renderer/public/audio/killkiss_50s.mp3` 是视频使用的本地音轨。
 - `renderer/src/` 包含海报和共享样式，`video/` 包含视频组件和 `killkiss_env.json`。

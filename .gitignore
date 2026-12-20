@@ -17,3 +17,14 @@ Desktop.ini
 *.tmp
 *.swp
 *~
+
+__pycache__/
+.pytest_cache/
+cache/
+node_modules/
+*.zip
+*.env
+*.db*
+*.key
+*.jks
+*.keystore

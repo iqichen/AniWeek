@@ -2,9 +2,10 @@
 import argparse
 import os
 import shutil
+import sqlite3
 import subprocess
 
-from export_weekly import RENDERER, ROOT, export_weekly
+from export_weekly import RENDERER, ROOT, add_selector, export_weekly
 
 
 def post(report):
@@ -26,17 +27,18 @@ def post(report):
     return '\n'.join(lines)
 
 
-def build_weekly(week=None, *, video=False):
+def build_weekly(week=None, *, run_id=None, video=False):
     if video and not (RENDERER / 'public/audio/killkiss_50s.mp3').is_file():
         raise FileNotFoundError('Missing video BGM. Run python scripts/prepare_audio.py first.')
     npx = shutil.which('npx.cmd') if os.name == 'nt' else None
     npx = npx or shutil.which('npx')
     if not npx:
         raise RuntimeError('Install Node.js and npm to make npx available.')
-    print(f'Exporting {week or "latest published week"}...', flush=True)
-    report = export_weekly(week)
+    label = f'run {run_id}' if run_id is not None else week or 'latest published week'
+    print(f'Exporting {label}...', flush=True)
+    report = export_weekly(week, run_id=run_id)
     key = report['meta']['period_key']
-    out = ROOT / 'output' / key
+    out = ROOT / 'output' / (key if run_id is None else f'{key}-run{run_id}')
     out.mkdir(parents=True, exist_ok=True)
     for composition, suffix in [
         ('WeeklyPoster', 'weekly'),
@@ -64,10 +66,10 @@ def build_weekly(week=None, *, video=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--week', help='Published period key, e.g. 2026-W51')
+    add_selector(parser)
     parser.add_argument('--video', action='store_true', help='Also render WeeklyVideo')
     args = parser.parse_args()
     try:
-        print(f'Saved files to {build_weekly(args.week, video=args.video)}')
-    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
+        print(f'Saved files to {build_weekly(args.week, run_id=args.run_id, video=args.video)}')
+    except (OSError, RuntimeError, ValueError, sqlite3.Error, subprocess.CalledProcessError) as exc:
         parser.exit(1, f'Error: {exc}\n')
